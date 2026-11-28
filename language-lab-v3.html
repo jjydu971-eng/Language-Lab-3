@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Language Lab V3 – ฟัง พูด อ่าน เขียน</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--tx:#1d2330;--mu:#667085;--ac:#6d4aff;--ok:#1a9b5a;--bd:#e3dfd3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13151c;--card:#1e212b;--tx:#eceff4;--mu:#9aa3b5;--ac:#9b84ff;--ok:#3ecf8e;--bd:#2d3342;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13151c;--card:#1e212b;--tx:#eceff4;--mu:#9aa3b5;--ac:#9b84ff;--ok:#3ecf8e;--bd:#2d3342;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Noto Sans Thai",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}h1{font-size:1.4rem;margin:.3em 0}h2{font-size:1.1rem;margin:1.2em 0 .3em}
+.mu{color:var(--mu);font-size:.9rem}.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px 12px;cursor:pointer;text-align:left}
+button:hover{border-color:var(--ac)}.on{background:var(--ac);color:#fff;border-color:var(--ac)}.done{border-color:var(--ok)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.tabs button{white-space:nowrap;text-align:center}
+.t{font-size:1.2rem;font-weight:700}.row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.opt{display:block;width:100%;margin:6px 0}.right{border-color:var(--ok)!important}.wrong{border-color:#d9534f!important}
+input,textarea{width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px;margin:8px 0}
+</style></head><body><main id="app"></main>
+<script>
+const L=[
+["สวัสดีและตัวอักษร","Greetings","hello=สวัสดี;goodbye=ลาก่อน;please=กรุณา;thank you=ขอบคุณ;sorry=ขอโทษ;yes=ใช่;no=ไม่;good morning=อรุณสวัสดิ์","Hello, how are you?=สวัสดี สบายดีไหม|I’m fine, thank you.=สบายดี ขอบคุณ|Nice to meet you.=ยินดีที่ได้รู้จัก","เขียนทักทายตัวเอง 3 ประโยค เช่น Hello! I’m Somchai."],
+["แนะนำตัว","Introducing yourself","name=ชื่อ;age=อายุ;from=มาจาก;live=อาศัยอยู่;student=นักเรียน;teacher=ครู;job=งาน","My name is Anna.=ฉันชื่อแอนนา|I am from Thailand.=ฉันมาจากประเทศไทย|I live in Bangkok.=ฉันอาศัยอยู่ที่กรุงเทพ","เขียนแนะนำตัว 5 ประโยค: ชื่อ อายุ ที่อยู่ งาน งานอดิเรก"],
+["ตัวเลขและเวลา","Numbers & time","one=หนึ่ง;ten=สิบ;hundred=ร้อย;hour=ชั่วโมง;minute=นาที;clock=นาฬิกา;early=เช้า/เร็ว;late=สาย/ช้า","What time is it?=กี่โมงแล้ว|It’s half past three.=สามโมงครึ่ง|How much is it?=ราคาเท่าไร","เขียนเวลาที่คุณตื่น กินข้าว และนอน เช่น I wake up at 6:00."],
+["ครอบครัว","Family","mother=แม่;father=พ่อ;sister=พี่/น้องสาว;brother=พี่/น้องชาย;parents=พ่อแม่;child=เด็ก;friend=เพื่อน","This is my mother.=นี่คือแม่ของฉัน|I have two brothers.=ฉันมีพี่ชายสองคน|She is my best friend.=เธอเป็นเพื่อนสนิท","เขียนถึงครอบครัว 5 ประโยค: Who is in your family?"],
+["วัน เดือน และสภาพอากาศ","Days, months, weather","Monday=วันจันทร์;weekend=วันหยุดสุดสัปดาห์;month=เดือน;today=วันนี้;tomorrow=พรุ่งนี้;hot=ร้อน;rainy=ฝนตก","Today is Friday.=วันนี้วันศุกร์|It’s hot today.=วันนี้อากาศร้อน|See you tomorrow.=เจอกันพรุ่งนี้","เขียนแผนของวันนี้และพรุ่งนี้อย่างละ 2 ประโยค"],
+["อาหารและสั่งอาหาร","Food & ordering","menu=เมนู;water=น้ำ;rice=ข้าว;chicken=ไก่;spicy=เผ็ด;bill=บิล;delicious=อร่อย","I’d like fried rice, please.=ขอข้าวผัดครับ/ค่ะ|Can I have the bill?=ขอบิลหน่อย|It’s delicious!=อร่อยมาก","เขียนบทสนทนาสั่งอาหารระหว่างลูกค้ากับพนักงาน"],
+["ซื้อของ","Shopping","buy=ซื้อ;price=ราคา;cheap=ถูก;expensive=แพง;size=ขนาด;discount=ส่วนลด;cash=เงินสด","How much is this?=อันนี้เท่าไร|It’s too expensive.=แพงเกินไป|Can I pay by card?=จ่ายด้วยบัตรได้ไหม","เขียนรายการซื้อของ 5 อย่าง พร้อมราคา"],
+["ถามทาง","Directions","left=ซ้าย;right=ขวา;straight=ตรงไป;corner=หัวมุม;near=ใกล้;far=ไกล;map=แผนที่","Where is the bank?=ธนาคารอยู่ที่ไหน|Turn left at the corner.=เลี้ยวซ้ายที่หัวมุม|It’s near here.=อยู่ใกล้ๆ นี้","เขียนบอกทางจากบ้านไปร้านสะดวกซื้อ 3 ประโยค"],
+["การเดินทาง","Transport","bus=รถบัส;train=รถไฟ;taxi=แท็กซี่;station=สถานี;ticket=ตั๋ว;airport=สนามบิน;arrive=มาถึง","Which bus goes to the mall?=รถบัสสายไหนไปห้าง|One ticket, please.=ขอตั๋วหนึ่งใบ|The train arrives at nine.=รถไฟถึงเก้าโมง","เขียนว่าคุณเดินทางไปทำงาน/โรงเรียนอย่างไร"],
+["กิจวัตรประจำวัน (Present Simple)","Daily routine","wake up=ตื่นนอน;work=ทำงาน;study=เรียน;cook=ทำอาหาร;sleep=นอน;usually=โดยปกติ;always=เสมอ","I wake up at six.=ฉันตื่นตอนหกโมง|She works every day.=เธอทำงานทุกวัน|He doesn’t eat meat.=เขาไม่กินเนื้อสัตว์","เขียนกิจวัตรประจำวันของคุณ 6 ประโยค (ใช้ I + verb)"],
+["กำลังทำอะไร (Present Continuous)","Right now","now=ตอนนี้;watch=ดู;listen=ฟัง;wait=รอ;talk=พูดคุย;read=อ่าน;write=เขียน","I am reading a book.=ฉันกำลังอ่านหนังสือ|They are waiting outside.=พวกเขากำลังรออยู่ข้างนอก|What are you doing?=คุณกำลังทำอะไร","บรรยายสิ่งที่คุณเห็นรอบตัวตอนนี้ 4 ประโยค"],
+["เรื่องที่ผ่านมา (Past Simple)","Past simple","yesterday=เมื่อวาน;went=ไปแล้ว;ate=กินแล้ว;saw=เห็น;bought=ซื้อแล้ว;last week=สัปดาห์ที่แล้ว;ago=ที่แล้ว","I went to work yesterday.=เมื่อวานฉันไปทำงาน|We ate pizza last night.=เมื่อคืนเรากินพิซซ่า|I didn’t sleep well.=ฉันนอนไม่ค่อยหลับ","เขียนเล่าสิ่งที่ทำเมื่อวาน 5 ประโยค"],
+["แผนในอนาคต","Future plans","will=จะ;plan=แผน;going to=กำลังจะ;next week=สัปดาห์หน้า;hope=หวังว่า;maybe=บางที;soon=เร็วๆ นี้","I will call you tomorrow.=พรุ่งนี้ฉันจะโทรหาคุณ|We are going to travel.=เรากำลังจะไปเที่ยว|Maybe it will rain.=บางทีฝนอาจตก","เขียนแผนสัปดาห์หน้า 4 ประโยค"],
+["สุขภาพ","Health","doctor=หมอ;headache=ปวดหัว;fever=ไข้;medicine=ยา;pain=ความเจ็บปวด;tired=เหนื่อย;rest=พักผ่อน","I have a headache.=ฉันปวดหัว|You should see a doctor.=คุณควรไปหาหมอ|Take this medicine twice a day.=กินยานี้วันละสองครั้ง","เขียนบอกอาการป่วยให้หมอฟัง 4 ประโยค"],
+["การทำงานและเรียน","Work & study","office=สำนักงาน;meeting=ประชุม;boss=หัวหน้า;homework=การบ้าน;exam=สอบ;busy=ยุ่ง;deadline=กำหนดส่ง","I have a meeting at ten.=ฉันมีประชุมตอนสิบโมง|I’m busy today.=วันนี้ฉันยุ่ง|The deadline is Friday.=กำหนดส่งคือวันศุกร์","เขียนอธิบายงานหรือการเรียนของคุณ 5 ประโยค"],
+["การตั้งคำถาม","Asking questions","what=อะไร;where=ที่ไหน;when=เมื่อไร;who=ใคร;why=ทำไม;how=อย่างไร;which=อันไหน","Where do you live?=คุณอยู่ที่ไหน|Why are you late?=ทำไมคุณมาสาย|How do you say this?=พูดอันนี้ว่าอย่างไร","เขียนคำถามถึงเพื่อนใหม่ 6 ข้อ ใช้ What/Where/When/Why/How/Who"],
+["โทรศัพท์และข้อความ","Phone & messages","call=โทร;message=ข้อความ;reply=ตอบกลับ;send=ส่ง;number=เบอร์;busy line=สายไม่ว่าง;later=ทีหลัง","Can I call you later?=ขอโทรหาทีหลังได้ไหม|I’ll send you a message.=ฉันจะส่งข้อความให้|Please reply soon.=กรุณาตอบกลับเร็วๆ","เขียนข้อความ LINE/SMS นัดเพื่อนไปกินข้าว"],
+["ท่องเที่ยวและโรงแรม","Travel & hotel","hotel=โรงแรม;room=ห้อง;reservation=การจอง;passport=พาสปอร์ต;luggage=สัมภาระ;check in=เช็กอิน;night=คืน","I have a reservation.=ฉันจองไว้แล้ว|Is breakfast included?=รวมอาหารเช้าไหม|Can I have a late check-out?=ขอเช็กเอาต์สายได้ไหม","เขียนอีเมลจองห้องพัก 2 คืน"],
+["เขียนอีเมล","Writing emails","dear=เรียน;regards=ด้วยความนับถือ;attach=แนบ;request=ขอ;information=ข้อมูล;appointment=นัดหมาย;available=ว่าง","Dear Sir or Madam,=เรียน ท่านผู้เกี่ยวข้อง|I am writing to ask about…=ฉันเขียนมาเพื่อสอบถามเรื่อง…|Best regards,=ขอแสดงความนับถือ","เขียนอีเมลขอนัดหมายหรือสอบถามข้อมูล 5-6 บรรทัด"],
+["ทบทวนกลางคอร์ส","Midway review","remember=จำ;practice=ฝึก;improve=พัฒนา;goal=เป้าหมาย;mistake=ข้อผิดพลาด;confident=มั่นใจ;every day=ทุกวัน","Practice makes perfect.=ฝึกบ่อยๆ จะเก่งเอง|I want to improve my English.=ฉันอยากพัฒนาภาษาอังกฤษ|Don’t be afraid of mistakes.=อย่ากลัวทำผิด","เขียนเรียงความสั้น 8 ประโยค: About Me – ตัวฉัน ครอบครัว กิจวัตร และเป้าหมาย"],
+["เปรียบเทียบ","Comparing things","big=ใหญ่;bigger=ใหญ่กว่า;the best=ดีที่สุด;same=เหมือนกัน;different=แตกต่าง;than=กว่า;more=มากกว่า","This phone is cheaper than that one.=โทรศัพท์เครื่องนี้ถูกกว่าเครื่องนั้น|She is taller than me.=เธอสูงกว่าฉัน|This is the best day ever.=นี่คือวันที่ดีที่สุด","เปรียบเทียบสองสิ่งที่คุณใช้ทุกวัน 4 ประโยค","คำคุณศัพท์สั้นเติม -er + than (taller than) คำยาวใช้ more + คำ + than (more expensive than) ขั้นสูงสุดใช้ the + -est หรือ the most"],
+["can และ could","Ability & polite requests","can=สามารถ;could=เคย/ขออย่างสุภาพ;able=สามารถ;allow=อนุญาต;ask=ถาม;help=ช่วย;offer=เสนอ","I can swim.=ฉันว่ายน้ำได้|Could you help me, please?=ช่วยฉันหน่อยได้ไหม|Can I sit here?=ฉันนั่งตรงนี้ได้ไหม","เขียนสิ่งที่คุณทำได้และทำไม่ได้ 5 ประโยค","can/could + กริยาช่องที่ 1 เสมอ ไม่เติม s ปฏิเสธ cannot (can’t) ขอร้องสุภาพใช้ Could you…?"],
+["there is และ there are","Describing places","there is=มี (เอกพจน์);there are=มี (พหูพจน์);a lot of=มากมาย;some=บ้าง;any=ใดๆ;many=หลาย;few=น้อย","There is a park near my house.=มีสวนสาธารณะใกล้บ้านฉัน|There are two beds in the room.=มีเตียงสองเตียงในห้อง|Is there a bank here?=แถวนี้มีธนาคารไหม","บรรยายห้องนอนหรือบ้านของคุณ 5 ประโยค","There is + นามเอกพจน์ / There are + นามพหูพจน์ คำถามสลับเป็น Is there…? / Are there…? ใน any ใช้กับปฏิเสธและคำถาม"],
+["บุพบท ใน/บน/ที่","Prepositions","in=ใน;on=บน;at=ที่;under=ใต้;next to=ติดกับ;between=ระหว่าง;behind=ข้างหลัง","The keys are on the table.=กุญแจอยู่บนโต๊ะ|I’ll see you at five.=เจอกันตอนห้าโมง|He lives in Chiang Mai.=เขาอาศัยอยู่ที่เชียงใหม่","บอกตำแหน่งของ 5 สิ่งในห้องคุณ","in ใช้กับเดือน ปี เมือง / on ใช้กับวันและพื้นผิว / at ใช้กับเวลาและจุดเฉพาะ (at 5, at home)"],
+["ต้องและควร","Must & should","must=ต้อง;should=ควร;have to=จำเป็นต้อง;need=ต้องการ;allowed=ได้รับอนุญาต;forbidden=ห้าม;careful=ระวัง","You must wear a seat belt.=คุณต้องคาดเข็มขัดนิรภัย|You should drink more water.=คุณควรดื่มน้ำเพิ่ม|I have to go now.=ฉันต้องไปแล้ว","เขียนกฎของบ้านหรือที่ทำงาน 5 ข้อ","must/should + กริยาช่องที่ 1 must เป็นข้อบังคับ should เป็นคำแนะนำ have to ใช้ได้ทุกกาล (has to กับ he/she)"],
+["คำเชื่อม","Joining sentences","and=และ;but=แต่;because=เพราะ;so=ดังนั้น;or=หรือ;if=ถ้า;when=เมื่อ","I was tired, so I went to bed.=ฉันเหนื่อย เลยไปนอน|I like tea but I don’t like coffee.=ฉันชอบชาแต่ไม่ชอบกาแฟ|If it rains, we will stay home.=ถ้าฝนตก เราจะอยู่บ้าน","ต่อประโยคสั้นๆ เป็นประโยคยาว 5 ประโยค โดยใช้ and, but, because, so, if","and=เพิ่ม but=ขัดแย้ง because=บอกสาเหตุ so=บอกผลลัพธ์ if=เงื่อนไข ใช้เครื่องหมายจุลภาคก่อน but/so"],
+["a an the และพหูพจน์","Articles & plurals","a=หนึ่ง (หน้าพยัญชนะ);an=หนึ่ง (หน้าสระ);the=…นั้น;plural=พหูพจน์;book=หนังสือ;apple=แอปเปิล;box=กล่อง","I have an apple.=ฉันมีแอปเปิลหนึ่งผล|The book is on the desk.=หนังสืออยู่บนโต๊ะ|Two boxes are here.=กล่องสองใบอยู่ที่นี่","เขียน 6 ประโยคเกี่ยวกับสิ่งของในกระเป๋าคุณ","a ใช้กับเสียงพยัญชนะ an ใช้กับเสียงสระ the ใช้เมื่อชี้เฉพาะ พหูพจน์เติม -s/-es (box→boxes) ข้อยกเว้น child→children"],
+["ฝึกอ่าน","Reading skills","story=เรื่องราว;main idea=ใจความหลัก;detail=รายละเอียด;sentence=ประโยค;paragraph=ย่อหน้า;understand=เข้าใจ;guess=เดา","Read the whole text first.=อ่านทั้งข้อความก่อน|Find the main idea.=หาใจความหลัก|Guess new words from context.=เดาศัพท์ใหม่จากบริบท","หาข้อความภาษาอังกฤษสั้นๆ 1 ย่อหน้า (ป้าย ข่าว หรืออีเมล) แล้วเขียนสรุปใจความหลักด้วยภาษาของคุณเอง","วิธีอ่าน: อ่านผ่านก่อนทั้งหมด หาคำที่รู้ เดาคำใหม่จากบริบท แล้วจึงอ่านละเอียดอีกรอบ"],
+["สนทนาทั่วไป","Small talk","hobby=งานอดิเรก;favorite=ที่ชอบที่สุด;invite=เชิญ;agree=เห็นด้วย;enjoy=สนุก;join=เข้าร่วม;weekend=วันหยุดสุดสัปดาห์","What do you do in your free time?=คุณทำอะไรในเวลาว่าง|My hobby is cooking.=งานอดิเรกของฉันคือทำอาหาร|Would you like to join us?=อยากไปกับเราไหม","เขียนบทสนทนาสั้นๆ ระหว่างคุณกับเพื่อนใหม่ อย่างน้อย 8 บรรทัด","ชวนอย่างสุภาพ Would you like to…? ตอบรับ I’d love to. ปฏิเสธ I’m sorry, I can’t."],
+["ทดสอบรวบยอด","Final challenge","complete=เสร็จสมบูรณ์;level=ระดับ;progress=ความก้าวหน้า;proud=ภูมิใจ;continue=ทำต่อ;habit=นิสัย;success=ความสำเร็จ","I am proud of my progress.=ฉันภูมิใจในความก้าวหน้าของฉัน|I will keep practicing every day.=ฉันจะฝึกต่อทุกวัน|Success comes from habit.=ความสำเร็จมาจากนิสัย","เขียนเรียงความ 10 ประโยค: My English Journey – สิ่งที่เรียนรู้ ปัญหา และเป้าหมายต่อไป","ย้อนไปทบทวนไวยากรณ์ทุกวัน: Present, Past, Future, can, must, there is/are แล้วลองเขียนให้ครบทุกแบบ"]
+].map((x,i)=>({id:i+1,th:x[0],en:x[1],w:x[2].split(";").map(s=>s.split("=")),s:x[3].split("|").map(s=>s.split("=")),t:x[4],g:x[5]||""}));
+const G=["Hello / Hi ใช้ทักทายได้ทุกเวลา ถาม How are you? ตอบ I’m fine, thank you. And you?","I am / You are / He is / She is / They are ย่อได้ I’m, you’re ปฏิเสธเติม not (I am not a teacher)","บอกเวลา: It’s + เวลา (It’s 3:30) ใช้ at นำหน้าเวลา (at six) ถามราคา How much is it?","my / your / his / her = ของฉัน / ของคุณ / ของเขา / ของเธอ และ have/has บอกการมี (She has a sister)","วันและเดือนขึ้นต้นด้วยตัวใหญ่ ใช้ on + วัน (on Monday) ใช้ in + เดือน (in May) อากาศใช้ It’s + adj","I’d like… = ขอ… (สุภาพ) Can I have…? = ขอ…ได้ไหม นับได้ใช้ a/an นับไม่ได้ (water, rice) ใช้ some","How much is/are…? ถามราคา too + adj = …เกินไป this/that = นี่/นั่น these/those = พหูพจน์","Where is…? ถามที่ตั้ง Turn left/right = เลี้ยวซ้าย/ขวา Go straight = ตรงไป ใช้ next to, near, opposite บอกตำแหน่ง","go by bus/train/taxi = เดินทางด้วย… ไม่ใส่ a หลัง by ถามสายรถ Which bus goes to…?","Present Simple: I/you/we/they + V1 / he/she/it + V-s/es (She works) ปฏิเสธ don’t/doesn’t + V1 ใช้กับกิจวัตรและความจริง","Present Continuous: am/is/are + V-ing บอกสิ่งที่กำลังเกิดขึ้นตอนนี้ (She is reading)","Past Simple: V2 (go→went, eat→ate) ปฏิเสธ didn’t + V1 คำถาม Did you…? ใช้กับ yesterday, last week, ago","will + V1 = ตัดสินใจหรือคาดการณ์ / be going to + V1 = แผนที่ตั้งใจไว้ ทั้งสองแบบไม่เติม s","I have + อาการ (I have a headache) should + V1 = ควร ถาม How long…? = นานเท่าไร","I’m + adj บอกสถานะ ถาม What do you do? = ทำอาชีพอะไร ใช้ at + สถานที่ทำงาน (at the office)","Wh-questions: What/Where/When/Who/Why/How + do/does + S + V1? ถามใช่/ไม่ใช่ ขึ้นต้น Do/Does/Is/Are/Can","ขออนุญาตสุภาพ Can I…? / Could I…? ข้อความสั้นตัดประธานได้ (Call you later) ตอบรับ Sure / Of course","I’d like to + V1 = อยากจะ… I have a reservation = ฉันจองไว้ ถามบริการ Is…included? / Do you have…?","โครงอีเมล: Dear… / เนื้อหา / Best regards, I am writing to + V1 = ฉันเขียนมาเพื่อ… ใช้ภาษาสุภาพ ไม่ย่อคำ","ทบทวน: be, Present Simple, Continuous, Past, Future เลือกกาลตามคำบอกเวลา (now, yesterday, tomorrow)"];
+L.forEach((l,i)=>{if(!l.g)l.g=G[i]||""});
+const R=[["วันของมะลิ","My day","My name is Mali.=ฉันชื่อมะลิ|I live in Bangkok.=ฉันอาศัยอยู่ที่กรุงเทพ|I wake up at six every day.=ฉันตื่นตอนหกโมงทุกวัน|I eat rice and eggs for breakfast.=ฉันกินข้าวกับไข่เป็นอาหารเช้า|Then I go to work by bus.=จากนั้นฉันไปทำงานด้วยรถบัส"],["ที่ร้านอาหาร","At the restaurant","Waiter: Hello! Are you ready to order?=พนักงาน: สวัสดีครับ พร้อมสั่งอาหารหรือยัง|Tom: Yes, I’d like fried rice and a glass of water, please.=ทอม: ครับ ขอข้าวผัดกับน้ำหนึ่งแก้ว|Waiter: Would you like anything else?=พนักงาน: รับอะไรเพิ่มไหมครับ|Tom: No, thank you. Can I have the bill?=ทอม: ไม่ครับ ขอบคุณ ขอบิลด้วย"],["เที่ยวสุดสัปดาห์","A weekend trip","Last weekend, we went to Chiang Mai.=สุดสัปดาห์ที่แล้ว เราไปเชียงใหม่|We stayed in a small hotel.=เราพักในโรงแรมเล็กๆ|The food was delicious and the weather was cool.=อาหารอร่อยและอากาศเย็นสบาย|We didn’t sleep much, but we were very happy.=เรานอนไม่ค่อยพอ แต่เรามีความสุขมาก"],["อีเมลสอบถาม","An email","Dear Sir or Madam,=เรียน ท่านผู้เกี่ยวข้อง|I am writing to ask about your English course.=ฉันเขียนมาเพื่อสอบถามเรื่องคอร์สภาษาอังกฤษ|Could you send me the price and the schedule?=ช่วยส่งราคาและตารางเรียนให้ได้ไหม|Thank you for your help.=ขอบคุณสำหรับความช่วยเหลือ|Best regards, Somchai=ด้วยความนับถือ สมชาย"]];
+
+const D=s=>s.split("~").map(x=>x.split("|"));
+const C=[
+{k:"en",n:"🇬🇧 English V2",l:"en-US",d:"อังกฤษระดับกลาง–สูง: สำนวน วลีกริยา สแลง และภาษาที่เจ้าของภาษาใช้จริง",ls:[
+["สำนวนที่ใช้ทุกวัน (Idioms)",D("break the ice||ทำลายความอึดอัดตอนเริ่มคุย|Let’s play a quick game to break the ice.~piece of cake||ง่ายมาก|The exam was a piece of cake.~hang in there||อดทนไว้นะ|Hang in there, it gets better.~under the weather||ไม่ค่อยสบาย (เล็กน้อย)|I’m feeling a bit under the weather.~call it a day||พอแค่นี้ เลิกงาน|It’s late, let’s call it a day.")],
+["Phrasal verbs ที่ต้องรู้",D("figure out||หาคำตอบ/คิดออก|I can’t figure out this problem.~run out of||หมด|We’ve run out of milk.~put off||เลื่อนออกไป|Don’t put off your homework.~look forward to||รอคอยด้วยความยินดี|I’m looking forward to the trip.~get along with||เข้ากันได้ดี|She gets along with everyone.")],
+["สแลงและภาษาแชท",D("gonna / wanna||จะ / อยากจะ (พูดย่อ ไม่เป็นทางการ)|I’m gonna grab some food.~lowkey||แอบ ๆ นิดหน่อย|I’m lowkey tired today.~no cap||ไม่โม้ พูดจริง|That movie was amazing, no cap.~hit me up||ติดต่อมาหาฉัน|Hit me up when you’re free.~ghost||หายเงียบไม่ตอบ|He ghosted me after the date.")],
+["ภาษาทำงาน (Business)",D("touch base||ติดต่อคุยอัปเดตสั้น ๆ|Let’s touch base next week.~on the same page||เข้าใจตรงกัน|Are we all on the same page?~follow up||ติดตามผล|I’ll follow up by email.~bandwidth||เวลา/กำลังที่เหลือรับงาน|I don’t have the bandwidth right now.~loop in||ดึงคนเข้าร่วมวงสนทนา|Please loop in the design team.")],
+["ศัพท์ขั้นสูง (Academic)",D("inevitable||หลีกเลี่ยงไม่ได้|Change is inevitable.~reluctant||ไม่เต็มใจ|He was reluctant to speak.~substantial||มาก/มีนัยสำคัญ|A substantial amount of money.~ambiguous||กำกวม ตีความได้หลายทาง|The rule is ambiguous.~thrive||เติบโตงอกงาม|Plants thrive in sunlight.")],
+["แสดงความเห็นและโต้แย้ง",D("to be honest||พูดตามตรง|To be honest, I disagree.~on the other hand||ในอีกด้านหนึ่ง|On the other hand, it’s cheaper.~as far as I’m concerned||ตามความเห็นของฉัน|As far as I’m concerned, it’s fine.~it depends||ขึ้นอยู่กับสถานการณ์|It depends on the price.~I couldn’t agree more||เห็นด้วยอย่างยิ่ง|You’re right, I couldn’t agree more.")],
+["อารมณ์ที่ละเอียดขึ้น",D("overwhelmed||รู้สึกท่วมท้นจนรับไม่ไหว|I’m overwhelmed with work.~thrilled||ตื่นเต้นดีใจมาก|We’re thrilled to see you.~frustrated||หงุดหงิดเพราะติดขัด|I’m frustrated with this app.~relieved||โล่งใจ|I’m so relieved it’s over.~anxious||กังวลใจ|She feels anxious before exams.")],
+["บทสนทนาแบบเจ้าของภาษา",D("no worries||ไม่เป็นไร ไม่ต้องกังวล|Sorry I’m late! – No worries.~my bad||ผมผิดเอง (ไม่เป็นทางการ)|Oops, my bad!~sounds good||ฟังดูดี ตกลง|Dinner at 7? Sounds good.~I’m good||ไม่เป็นไร/พอแล้ว/สบายดี|More coffee? – I’m good, thanks.~catch you later||ไว้เจอกันนะ|Gotta go, catch you later!")]]},
+{k:"zh",n:"🇨🇳 จีน",l:"zh-CN",d:"ภาษาจีนกลางเอาตัวรอด พร้อมพินอิน",ls:[
+["ทักทาย",D("你好|nǐ hǎo|สวัสดี~谢谢|xièxie|ขอบคุณ~对不起|duìbuqǐ|ขอโทษ~再见|zàijiàn|ลาก่อน~我叫…|wǒ jiào…|ฉันชื่อ…")],
+["ร้านอาหาร",D("我要这个|wǒ yào zhège|ฉันเอาอันนี้~好吃|hǎochī|อร่อย~多少钱|duōshao qián|เท่าไร~水|shuǐ|น้ำ~买单|mǎidān|เช็กบิล")],
+["เดินทาง",D("厕所在哪里|cèsuǒ zài nǎlǐ|ห้องน้ำอยู่ไหน~机场|jīchǎng|สนามบิน~地铁|dìtiě|รถไฟใต้ดิน~左转|zuǒ zhuǎn|เลี้ยวซ้าย~我不懂|wǒ bù dǒng|ฉันไม่เข้าใจ")]]},
+{k:"ja",n:"🇯🇵 ญี่ปุ่น",l:"ja-JP",d:"ภาษาญี่ปุ่นเอาตัวรอด พร้อมโรมาจิ",ls:[
+["ทักทาย",D("こんにちは|konnichiwa|สวัสดี~ありがとう|arigatō|ขอบคุณ~すみません|sumimasen|ขอโทษ/ขอเรียก~さようなら|sayōnara|ลาก่อน~はじめまして|hajimemashite|ยินดีที่ได้รู้จัก")],
+["ร้านอาหาร",D("これをください|kore o kudasai|ขออันนี้~おいしい|oishii|อร่อย~いくらですか|ikura desu ka|เท่าไร~水|mizu|น้ำ~お会計|okaikei|เช็กบิล")],
+["เดินทาง",D("トイレはどこですか|toire wa doko desu ka|ห้องน้ำอยู่ไหน~駅|eki|สถานี~空港|kūkō|สนามบิน~左|hidari|ซ้าย~わかりません|wakarimasen|ไม่เข้าใจ")]]},
+{k:"ko",n:"🇰🇷 เกาหลี",l:"ko-KR",d:"ภาษาเกาหลีเอาตัวรอด พร้อมคำอ่านโรมัน",ls:[
+["ทักทาย",D("안녕하세요|annyeonghaseyo|สวัสดี~감사합니다|gamsahamnida|ขอบคุณ~죄송합니다|joesonghamnida|ขอโทษ~안녕히 가세요|annyeonghi gaseyo|ลาก่อน (พูดกับคนที่ไป)~만나서 반갑습니다|mannaseo bangapseumnida|ยินดีที่ได้รู้จัก")],
+["ร้านอาหาร",D("이거 주세요|igeo juseyo|ขออันนี้~맛있어요|masisseoyo|อร่อย~얼마예요|eolmayeyo|เท่าไร~물|mul|น้ำ~계산해 주세요|gyesanhae juseyo|ขอเช็กบิล")],
+["เดินทาง",D("화장실이 어디예요|hwajangsiri eodiyeyo|ห้องน้ำอยู่ไหน~지하철|jihacheol|รถไฟใต้ดิน~공항|gonghang|สนามบิน~왼쪽|oenjjok|ซ้าย~몰라요|mollayo|ไม่รู้")]]},
+{k:"ru",n:"🇷🇺 รัสเซีย",l:"ru-RU",d:"ภาษารัสเซียเอาตัวรอด พร้อมคำอ่าน",ls:[
+["ทักทาย",D("Привет|privet|สวัสดี (กับคนสนิท)~Спасибо|spasibo|ขอบคุณ~Извините|izvinite|ขอโทษ~До свидания|do svidaniya|ลาก่อน~Меня зовут…|menya zovut…|ฉันชื่อ…")],
+["ร้านอาหาร",D("Мне это|mne eto|ขออันนี้~Вкусно|vkusno|อร่อย~Сколько стоит|skolko stoit|ราคาเท่าไร~Вода|voda|น้ำ~Счёт, пожалуйста|schyot, pozhaluysta|ขอบิลหน่อย")],
+["เดินทาง",D("Где туалет|gde tualet|ห้องน้ำอยู่ไหน~Аэропорт|aeroport|สนามบิน~Метро|metro|รถไฟใต้ดิน~Налево|nalevo|ไปทางซ้าย~Я не понимаю|ya ne ponimayu|ฉันไม่เข้าใจ")]]}];
+
+C[0].ls.push(
+["ท่องเที่ยวและร้านกาแฟ",D("to go||เอากลับ/ห่อกลับ|Can I get that to go?~run a tab||เปิดบิลไว้จ่ายทีหลัง|Can we run a tab?~split the bill||หารบิล|Let’s split the bill.~on me||ฉันเลี้ยงเอง|Dinner is on me.~keep the change||ไม่ต้องทอน|Keep the change.")],
+["อีเมลและข้อความทางการ",D("I hope this finds you well||หวังว่าท่านสบายดี (เปิดอีเมล)|I hope this email finds you well.~please find attached||โปรดดูไฟล์แนบ|Please find attached the report.~at your earliest convenience||เมื่อท่านสะดวก|Reply at your earliest convenience.~I’d appreciate it if||จะขอบคุณมากหาก…|I’d appreciate it if you could confirm.~looking forward to hearing from you||รอฟังคำตอบจากท่าน|Looking forward to hearing from you.")],
+["ความสัมพันธ์และสังคม",D("catch up||อัปเดตเรื่องราวกัน|Let’s catch up this weekend.~hang out||ไปเที่ยว/นั่งเล่นด้วยกัน|We hang out every Friday.~drift apart||ค่อยๆ ห่างกัน|We drifted apart after college.~fall out||ทะเลาะจนเลิกคบ|They fell out over money.~have a lot in common||มีอะไรเหมือนกันมาก|We have a lot in common.")]);
+C[1].ls.push(["ตัวเลขและต่อราคา",D("一|yī|หนึ่ง~二|èr|สอง~三|sān|สาม~太贵了|tài guì le|แพงเกินไป~便宜一点|piányi yìdiǎn|ลดหน่อยได้ไหม")]);
+C[2].ls.push(["ตัวเลขและต่อราคา",D("一|ichi|หนึ่ง~二|ni|สอง~三|san|สาม~高いです|takai desu|แพง~安くなりますか|yasuku narimasu ka|ลดราคาได้ไหม")]);
+C[3].ls.push(["ตัวเลขและต่อราคา",D("하나|hana|หนึ่ง~둘|dul|สอง~셋|set|สาม~비싸요|bissayo|แพง~깎아 주세요|kkakka juseyo|ลดหน่อย")]);
+C[4].ls.push(["ตัวเลขและต่อราคา",D("один|odin|หนึ่ง~два|dva|สอง~три|tri|สาม~Дорого|dorogo|แพง~Скидка есть|skidka yest|มีส่วนลดไหม")]);
+C.unshift({k:"b",n:"🌱 พื้นฐาน",l:"en-US",d:"อังกฤษพื้นฐานใช้ได้จริง 30 บท",ls:L.map(l=>[l.en+" · "+l.th,l])});
+C[1].n="🚀 English ขั้นสูง";
+const MODES=[["learn","📚 เรียน"],["listen","👂 ฟัง"],["speak","🎤 พูด"],["write","✍️ เขียน"],["quiz","🧩 ควิซ"]];
+const app=document.getElementById("app");let S={};
+try{S=JSON.parse(localStorage.getItem("labv3")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("labv3",JSON.stringify(S))}catch(e){}};
+const bump=(k,n,f,v)=>{const x=S[k+"-"+n]=S[k+"-"+n]||{};x[f]=f=="q"?Math.max(x.q||0,v):(x[f]||0)+1;save()};
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const say=(t,l)=>{try{const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const cf=k=>C.find(c=>c.k==k)||C[0];
+const dn=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’']/g,"").replace(/[^\p{L}\p{N} ]/gu," ").replace(/\s+/g," ").trim();
+const toks=x=>{x=dn(x);return x.includes(" ")?x.split(" "):[...x]};
+const lv=c=>c.k=="b"?"ง่าย: มีคำใบ้ไทย":c.k=="en"?"ท้าทาย: ไม่มีคำใบ้ ต้องแต่งประโยคเอง":"เริ่มต้น: มีคำอ่านช่วย";
+function norm(c,n){const x=c.ls[n-1][1];
+ if(!Array.isArray(x))return{w:x.w,s:x.s,g:x.g,t:x.t};
+ if(c.k=="en")return{w:x.map(a=>[a[0],a[2]]),s:x.filter(a=>a[3]).map(a=>[a[3],"ใช้คำว่า "+a[0]+" = "+a[2],a[0]]),g:"",t:"แต่งประโยคของคุณเองโดยใช้สำนวนในบทนี้ให้ครบ"};
+ return{w:x.map(a=>[a[0]+" ("+a[1]+")",a[2]]),s:x.map(a=>[a[0],a[2],a[1]]),g:"",t:"คัดลอกคำเหล่านี้ลงสมุด เขียนอย่างละ 5 รอบ"}}
+function home(k){const c=cf(k);
+ let h=`<h1>🌍 Language Lab V3</h1><p class="mu">ฟัง พูด อ่าน เขียน ครบในที่เดียว ระบบปรับแบบฝึกตามระดับของคอร์ส</p><div class="tabs">${C.map(x=>`<button class="${x.k==c.k?"on":""}" onclick="location.hash='${x.k}'">${x.n}</button>`).join("")}</div><div class="card"><b>${c.n}</b> · ${c.ls.length} บท<br><span class="mu">${c.d}<br>โหมดฝึก – ${lv(c)}</span></div>`;
+ if(c.k=="b")h+=`<button onclick="location.hash='read'" style="width:100%">📖 ฝึกอ่านพร้อมคำแปลไทย</button>`;
+ c.ls.forEach((l,i)=>{const p=S[c.k+"-"+(i+1)]||{};h+=`<button class="${p.q!=null?"done":""}" style="display:block;width:100%;margin:6px 0" onclick="location.hash='${c.k}-${i+1}'"><span class="mu">บทที่ ${i+1}</span> <b>${l[0]}</b>${p.q!=null?` ✓ ควิซ ${p.q}`:""}${p.p?` · ฝึกถูก ${p.p}`:""}</button>`});
+ app.innerHTML=h}
+function lesson(k,n,m){const c=cf(k);if(!c.ls[n-1])return home(k);m=m||"learn";
+ app.innerHTML=`<button onclick="location.hash='${k}'">← ${c.n}</button><h1>${c.ls[n-1][0]}</h1><div class="tabs">${MODES.map(([x,t])=>`<button class="${x==m?"on":""}" onclick="location.hash='${k}-${n}-${x}'">${t}</button>`).join("")}</div><div id="body"></div>`;
+ const b=document.getElementById("body"),d=norm(c,n);
+ if(m=="learn")learn(b,c,d);else if(m=="quiz")quiz(b,c,n);else drill(b,c,n,m,d)}
+function learn(b,c,d){
+ let h=d.w.map(([t,th])=>`<div class="card row"><div><span class="t">${esc(t)}</span><br>${esc(th)}</div><button data-t="${esc(t)}" onclick="say(this.dataset.t.split(' (')[0],'${c.l}')">🔊</button></div>`).join("");
+ if(d.g)h+=`<div class="card"><b>ไวยากรณ์</b><br>${d.g}</div>`;
+ if(d.s.length)h+=`<h2>ประโยคตัวอย่าง</h2>`+d.s.map(s=>`<div class="card row"><div>${esc(s[0])}<br><span class="mu">${esc(s[1])}</span></div><button data-t="${esc(s[0])}" onclick="say(this.dataset.t,'${c.l}')">🔊</button></div>`).join("");
+ b.innerHTML=h}
+function drill(b,c,n,m,d){const hard=c.k=="en",SR=window.SpeechRecognition||window.webkitSpeechRecognition;let i=0;
+ if(!d.s.length){b.innerHTML="<p class='mu'>บทนี้ไม่มีประโยคฝึก</p>";return}
+ const go=()=>{const s=d.s[i++%d.s.length];let h=`<div class="card">`,ans=s[0];
+  if(m=="listen")h+=`<p>👂 ฟังแล้วพิมพ์สิ่งที่ได้ยิน</p><button id="pl">▶ เล่นเสียง</button>${hard?"":`<p class="mu">คำใบ้: ${esc(s[1])}</p>`}<input id="a" autocomplete="off">`;
+  if(m=="write"){if(c.k=="b")h+=`<p>✍️ เขียนเป็นภาษาอังกฤษ:<br><b>${esc(s[1])}</b></p><p class="mu">ขึ้นต้นด้วย: ${esc(s[0].split(" ")[0])}…</p>`;
+   else if(hard){ans=s[0];h+=`<p>✍️ แต่งประโยคภาษาอังกฤษ (4 คำขึ้นไป) โดยใช้:<br><b>${esc(s[2])}</b></p><p class="mu">${esc(s[1])}</p>`}
+   else{ans=s[2];h+=`<p>✍️ พิมพ์คำอ่านโรมัน/พินอินของ:<br><span class="t">${esc(s[0])}</span> (${esc(s[1])})</p>`}
+   h+=`<input id="a" autocomplete="off">`}
+  if(m=="speak")h+=`<p>🎤 พูดประโยคนี้</p><p class="t">${hard?"":esc(s[0])}</p><p class="mu">${esc(s[1])}</p>${hard?`<p class="mu" id="rv" style="cursor:pointer">แตะเพื่อดูประโยคต้นแบบ</p>`:""}${c.k!="b"&&c.k!="en"?`<p class="mu">อ่านว่า: ${esc(s[2])}</p>`:""}<button id="pl">🔊 ต้นแบบ</button> <button id="mic" class="on">🎤 กดแล้วพูด</button>`;
+  h+=`<p id="r"></p>${m=="speak"?"":`<button id="ck" class="on">ตรวจ</button> `}<button id="nx">ข้อถัดไป →</button></div>`;
+  if(m=="write"&&i==1)h+=`<h2>เขียนอิสระ</h2><p>${d.t}</p><textarea id="fw" rows="4" placeholder="เขียนที่นี่…"></textarea>`;
+  b.innerHTML=h;const $=x=>document.getElementById(x),r=$("r");
+  if($("pl"))$("pl").onclick=()=>say(s[0],c.l);
+  if($("rv"))$("rv").onclick=()=>{$("rv").textContent=s[0]};
+  if($("fw")){$("fw").value=S["w"+c.k+n]||"";$("fw").oninput=()=>{S["w"+c.k+n]=$("fw").value;save()}}
+  $("nx").onclick=go;
+  if($("ck"))$("ck").onclick=()=>{const a=$("a").value;let ok;
+   if(m=="write"&&hard)ok=dn(a).includes(dn(s[2]))&&a.trim().split(/\s+/).length>=4;else ok=dn(a)==dn(ans);
+   if(ok)bump(c.k,n,"p");r.innerHTML=ok?"✅ ถูกต้อง!"+(m=="write"&&hard?`<br><span class="mu">ตัวอย่าง: ${esc(s[0])}</span>`:""):`❌ เฉลย: <b>${esc(ans)}</b>`};
+  if($("mic"))$("mic").onclick=()=>{if(!SR){r.textContent="เบราว์เซอร์นี้ไม่รองรับการรับเสียง ลองใช้ Chrome หรือ Safari ล่าสุด หรือพูดตามแล้วประเมินตัวเอง";return}
+   const rec=new SR();rec.lang=c.l;r.textContent="กำลังฟัง…";
+   rec.onresult=e=>{const t=e.results[0][0].transcript,A=toks(s[0]),B=new Set(toks(t)),p=Math.round(A.filter(x=>B.has(x)).length/A.length*100);if(p>=80)bump(c.k,n,"p");r.innerHTML=`ได้ยินว่า: “${esc(t)}”<br>คะแนน ${p}% ${p>=80?"🎉":"ลองอีกครั้ง"}`};
+   rec.onerror=()=>{r.textContent="ไม่ได้ยินเสียง ตรวจสิทธิ์ไมโครโฟนแล้วลองใหม่"};rec.start()}};
+ go()}
+function quiz(b,c,n){const items=norm(c,n).w,pool=c.ls.flatMap((x,j)=>norm(c,j+1).w),qs=[...items].sort(()=>Math.random()-.5).slice(0,8);let i=0,sc=0;
+ const next=()=>{if(i>=qs.length){bump(c.k,n,"q",sc+"/"+qs.length);b.innerHTML=`<div class="card"><b>ได้ ${sc}/${qs.length} ${sc>=qs.length-1?"🎉":"ลองอีกรอบ"}</b><br><br><button class="on" onclick="lesson('${c.k}',${n},'quiz')">ทำใหม่</button> ${n<c.ls.length?`<button onclick="location.hash='${c.k}-${n+1}'">บทถัดไป →</button>`:""}</div>`;return}
+  const [t,th]=qs[i],o=[th,...pool.map(x=>x[1]).filter(x=>x!=th).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+  b.innerHTML=`<div class="card"><p class="mu">ข้อ ${i+1}/${qs.length}</p><p class="t">${esc(t)}</p>${o.map(x=>`<button class="opt" data-a="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+  b.querySelectorAll(".opt").forEach(x=>x.onclick=()=>{b.querySelectorAll(".opt").forEach(y=>{y.disabled=true;if(y.dataset.a==esc(th))y.classList.add("right")});if(x.dataset.a==esc(th))sc++;else x.classList.add("wrong");i++;setTimeout(next,900)})};next()}
+function reading(){let h=`<button onclick="location.hash='b'">← พื้นฐาน</button><h1>📖 ฝึกอ่าน</h1><p class="mu">อ่านก่อน แล้วค่อยกดดูคำแปลไทย</p>`;
+ R.forEach(([t,e,b])=>{h+=`<div class="card"><b>${e}</b> <span class="mu">${t}</span>`+b.split("|").map(s=>{const[a,c]=s.split("=");return `<div class="row"><span>${esc(a)}<br><span class="mu th" hidden>${esc(c)}</span></span><button data-t="${esc(a)}" onclick="say(this.dataset.t,'en-US')">🔊</button></div>`}).join("")+`<br><button onclick="this.parentNode.querySelectorAll('.th').forEach(x=>x.hidden=!x.hidden)">แสดง/ซ่อนคำแปลไทย</button></div>`});app.innerHTML=h}
+function route(){const H=location.hash;const m=H.match(/^#([a-z]{1,2})(?:-(\d+))?(?:-(learn|listen|speak|write|quiz))?$/);
+ H=="#read"?reading():m?(m[2]?lesson(m[1],+m[2],m[3]):home(m[1])):home();scrollTo(0,0)}
+addEventListener("hashchange",route);route();
+</script></body></html>
